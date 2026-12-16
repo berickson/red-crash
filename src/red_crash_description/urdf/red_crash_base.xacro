@@ -1,6 +1,8 @@
 <?xml version="1.0"?>
 <!-- red-crash base: goBILDA BeeLine Chassis Kit V2 (3209-0002-0002) as modified for red-crash:
      two 5203 19.2:1 drive motors instead of four, and 120 mm wheels instead of 96 mm.
+     Wheels and motors confirmed against the robot: Rhinos at the front and centre, omnis at
+     the back, and the kit's motors, one pair instead of two.
      Geometry comes from goBILDA's STEP files (see meshes/NOTICE); the CAD is cad/base in can2.
 
      Stock parts are modelled. red-crash's other mods (plywood deck, electronics, bumpers,
