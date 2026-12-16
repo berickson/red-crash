@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<!-- red-crash base: goBILDA BeeLine Chassis Kit V2 (3209-0002-0002) as modified for red-crash:
+     two 5203 19.2:1 drive motors instead of four, and 120 mm wheels instead of 96 mm.
+     Geometry comes from goBILDA's STEP files (see meshes/NOTICE); the CAD is cad/base in can2.
+
+     Stock parts are modelled. red-crash's other mods (plywood deck, electronics, bumpers,
+     camera mount) are not in this model.
+
+     Frames (REP 105):
+       base_footprint  on the floor under the centre axle
+       base_link       on the centre (drop-center) axle, 60 mm above the floor, x forward, z up
+       deck_link       top of the aluminium frame rails, 86 mm above the floor (no plywood deck)
+     Forward is the end with the traction wheels; the omni wheels are at the back.
+
+     Drive: one motor per side drives that side's three wheels through the kit's belts, all 120 mm,
+     so the front and rear wheels mimic the centre wheel of their side. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <material name="red_crash_aluminum"><color rgba="0.75 0.76 0.78 1.0"/></material>
+  <material name="red_crash_tire"><color rgba="0.08 0.08 0.08 1.0"/></material>
+  <material name="red_crash_omni"><color rgba="0.15 0.15 0.15 1.0"/></material>
+
+  <!-- All lengths in metres, measured from the model. -->
+  <xacro:property name="wheel_radius" value="0.060"/>
+  <xacro:property name="rhino_width" value="0.032"/>
+  <xacro:property name="omni_width" value="0.015"/>
+  <!-- The centre wheels sit 2 mm lower than the ends on the kit's drop-center bearing plates. -->
+  <xacro:property name="end_wheel_lift" value="0.002"/>
+  <xacro:property name="wheel_x_end" value="0.168"/>
+  <xacro:property name="frame_top_z" value="0.026"/>
+
+  <xacro:macro name="red_crash_wheel" params="prefix name x y z material width mimic:=''">
+    <link name="${prefix}wheel_${name}_link">
+      <visual>
+        <geometry><mesh filename="package://red_crash_description/meshes/wheel_${name}.stl"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${width}"/></geometry>
+      </collision>
+      <!-- Estimate: 0.25 kg solid disc. -->
+      <inertial>
+        <mass value="0.25"/>
+        <inertia ixx="${0.25*(3*wheel_radius*wheel_radius+width*width)/12}" ixy="0" ixz="0"
+                 iyy="${0.25*wheel_radius*wheel_radius/2}" iyz="0"
+                 izz="${0.25*(3*wheel_radius*wheel_radius+width*width)/12}"/>
+      </inertial>
+    </link>
+    <joint name="${prefix}wheel_${name}_joint" type="continuous">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}wheel_${name}_link"/>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <xacro:if value="${mimic != ''}">
+        <mimic joint="${prefix}wheel_${mimic}_joint" multiplier="1" offset="0"/>
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="red_crash_base" params="prefix:=''">
+    <link name="${prefix}base_footprint"/>
+    <joint name="${prefix}base_joint" type="fixed">
+      <parent link="${prefix}base_footprint"/>
+      <child link="${prefix}base_link"/>
+      <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}base_link">
+      <visual>
+        <geometry><mesh filename="package://red_crash_description/meshes/base_chassis.stl"/></geometry>
+        <material name="red_crash_aluminum"/>
+      </visual>
+      <!-- Frame rails and cross channels as one box: 432 x 384 x 48 mm. -->
+      <collision>
+        <origin xyz="0 0 ${frame_top_z - 0.024}" rpy="0 0 0"/>
+        <geometry><box size="0.432 0.384 0.048"/></geometry>
+      </collision>
+      <!-- Estimate: goBILDA lists the stock kit at 4.21 kg; minus two motors, plus bigger wheels
+           (counted on the wheel links). Not weighed. -->
+      <inertial>
+        <origin xyz="0 0 0.002" rpy="0 0 0"/>
+        <mass value="3.0"/>
+        <inertia ixx="0.037" ixy="0" ixz="0" iyy="0.047" iyz="0" izz="0.083"/>
+      </inertial>
+    </link>
+
+    <!-- Top of the aluminium frame rails, the surface the deck and arm plate sit on. -->
+    <link name="${prefix}deck_link"/>
+    <joint name="${prefix}deck_joint" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}deck_link"/>
+      <origin xyz="0 0 ${frame_top_z}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Centre wheels (y from the model: hub face plus half the 32 mm wheel). -->
+    <xacro:red_crash_wheel prefix="${prefix}" name="mid_left" x="0" y="0.219" z="0"
+                           material="red_crash_tire" width="${rhino_width}"/>
+    <xacro:red_crash_wheel prefix="${prefix}" name="mid_right" x="0" y="-0.219" z="0"
+                           material="red_crash_tire" width="${rhino_width}"/>
+    <!-- Front Rhino wheels on the end hub-shafts. -->
+    <xacro:red_crash_wheel prefix="${prefix}" name="front_left" x="${wheel_x_end}" y="0.221" z="${end_wheel_lift}"
+                           material="red_crash_tire" width="${rhino_width}" mimic="mid_left"/>
+    <xacro:red_crash_wheel prefix="${prefix}" name="front_right" x="${wheel_x_end}" y="-0.221" z="${end_wheel_lift}"
+                           material="red_crash_tire" width="${rhino_width}" mimic="mid_right"/>
+    <!-- Rear omni wheels, inboard of the hub flange as in the stock kit. -->
+    <xacro:red_crash_wheel prefix="${prefix}" name="rear_left" x="${-wheel_x_end}" y="0.204" z="${end_wheel_lift}"
+                           material="red_crash_omni" width="${omni_width}" mimic="mid_left"/>
+    <xacro:red_crash_wheel prefix="${prefix}" name="rear_right" x="${-wheel_x_end}" y="-0.204" z="${end_wheel_lift}"
+                           material="red_crash_omni" width="${omni_width}" mimic="mid_right"/>
+  </xacro:macro>
+</robot>
