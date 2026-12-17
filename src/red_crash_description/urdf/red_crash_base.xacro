@@ -5,8 +5,9 @@
      the back, and the kit's motors, one pair instead of two: the pair just behind the centre axle,
      on the rear side of its gears. Each rear wheel is two omni wheels
      on one hub-shaft, one each side of its flange, turned so their rollers alternate (kit step 6).
-     The two cross members are identical 11-hole U-channels (1120-0011-0288) on quad block mounts,
-     240 mm apart overall, in place of the kit's one U-channel and one low-side channel. A 5 mm
+     The two cross members are identical 10-hole U-channels (1120-0010-0264) on quad block mounts,
+     240 mm apart overall, in place of the kit's 11-hole U-channel and low-side channel, so the
+     frame is 360 mm across the outside of the rails (the kit's is 384 mm). A 5 mm
      plywood deck, 240 x 360 mm, sits on the rails over the two cross members.
      Geometry comes from goBILDA's STEP files (see meshes/NOTICE); the CAD is cad/base in can2.
 
@@ -91,10 +92,10 @@
         <geometry><box size="${deck_length} ${deck_width} ${deck_thickness}"/></geometry>
         <material name="red_crash_plywood"/>
       </visual>
-      <!-- Frame rails and cross channels as one box: 432 x 384 x 48 mm. -->
+      <!-- Frame rails and cross channels as one box: 432 x 360 x 48 mm. -->
       <collision>
         <origin xyz="0 0 ${frame_top_z - 0.024}" rpy="0 0 0"/>
-        <geometry><box size="0.432 0.384 0.048"/></geometry>
+        <geometry><box size="0.432 0.360 0.048"/></geometry>
       </collision>
       <collision>
         <origin xyz="${deck_x} 0 ${frame_top_z + deck_thickness/2}" rpy="0 0 0"/>
@@ -117,20 +118,21 @@
       <origin xyz="0 0 ${frame_top_z + deck_thickness}" rpy="0 0 0"/>
     </joint>
 
-    <!-- Centre wheels (y from the model: hub face plus half the 32 mm wheel). -->
-    <xacro:red_crash_wheel prefix="${prefix}" name="mid_left" x="0" y="0.219" z="0"
+    <!-- Centre wheels (y from the model: hub face plus half the 32 mm wheel). The track, 414 mm,
+         matches wheel_separation in red-crash's RoboClaw launch file. -->
+    <xacro:red_crash_wheel prefix="${prefix}" name="mid_left" x="0" y="0.207" z="0"
                            material="red_crash_tire" width="${rhino_width}"/>
-    <xacro:red_crash_wheel prefix="${prefix}" name="mid_right" x="0" y="-0.219" z="0"
+    <xacro:red_crash_wheel prefix="${prefix}" name="mid_right" x="0" y="-0.207" z="0"
                            material="red_crash_tire" width="${rhino_width}"/>
     <!-- Front Rhino wheels on the end hub-shafts. -->
-    <xacro:red_crash_wheel prefix="${prefix}" name="front_left" x="${wheel_x_end}" y="0.221" z="${end_wheel_lift}"
+    <xacro:red_crash_wheel prefix="${prefix}" name="front_left" x="${wheel_x_end}" y="0.209" z="${end_wheel_lift}"
                            material="red_crash_tire" width="${rhino_width}" mimic="mid_left"/>
-    <xacro:red_crash_wheel prefix="${prefix}" name="front_right" x="${wheel_x_end}" y="-0.221" z="${end_wheel_lift}"
+    <xacro:red_crash_wheel prefix="${prefix}" name="front_right" x="${wheel_x_end}" y="-0.209" z="${end_wheel_lift}"
                            material="red_crash_tire" width="${rhino_width}" mimic="mid_right"/>
     <!-- Rear wheels: each a pair of omni wheels, one either side of the hub-shaft flange. -->
-    <xacro:red_crash_wheel prefix="${prefix}" name="rear_left" x="${-wheel_x_end}" y="0.2109" z="${end_wheel_lift}"
+    <xacro:red_crash_wheel prefix="${prefix}" name="rear_left" x="${-wheel_x_end}" y="0.1989" z="${end_wheel_lift}"
                            material="red_crash_omni" width="${omni_width}" mimic="mid_left"/>
-    <xacro:red_crash_wheel prefix="${prefix}" name="rear_right" x="${-wheel_x_end}" y="-0.2109" z="${end_wheel_lift}"
+    <xacro:red_crash_wheel prefix="${prefix}" name="rear_right" x="${-wheel_x_end}" y="-0.1989" z="${end_wheel_lift}"
                            material="red_crash_omni" width="${omni_width}" mimic="mid_right"/>
   </xacro:macro>
 </robot>
