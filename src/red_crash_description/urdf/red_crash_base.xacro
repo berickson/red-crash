@@ -2,7 +2,8 @@
 <!-- red-crash base: goBILDA BeeLine Chassis Kit V2 (3209-0002-0002) as modified for red-crash:
      two 5203 19.2:1 drive motors instead of four, and 120 mm wheels instead of 96 mm.
      Wheels and motors confirmed against the robot: Rhinos at the front and centre, omnis at
-     the back, and the kit's motors, one pair instead of two. Each rear wheel is two omni wheels
+     the back, and the kit's motors, one pair instead of two: the pair just behind the centre axle,
+     on the rear side of its gears. Each rear wheel is two omni wheels
      on one hub-shaft, one each side of its flange, turned so their rollers alternate (kit step 6).
      The two cross members are identical 11-hole U-channels (1120-0011-0288) on quad block mounts,
      240 mm apart overall, in place of the kit's one U-channel and one low-side channel. A 5 mm
