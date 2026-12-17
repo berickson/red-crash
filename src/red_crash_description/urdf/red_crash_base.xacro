@@ -11,12 +11,14 @@
      plywood deck, 240 x 360 mm, sits on the rails over the two cross members.
      Geometry comes from goBILDA's STEP files (see meshes/NOTICE); the CAD is cad/base in can2.
 
-     goBILDA parts come from goBILDA's models; the deck is a plain box. red-crash's other mods
-     (electronics, bumpers, camera mount) are not in this model.
+     A control tower (5-hole U-channel with a 144 mm round baseplate) stands on the front cross
+     member. goBILDA parts come from goBILDA's models; the deck is a plain box. red-crash's other
+     mods (electronics on the deck, bumpers, camera) are not in this model yet.
 
      Frames (REP 105):
        base_footprint  on the floor under the centre axle
        base_link       on the centre (drop-center) axle, 60 mm above the floor, x forward, z up
+       tower_top_link  centre of the top face of the tower's round plate, 241 mm above the floor
        deck_link       top of the plywood deck above the centre axle, 91 mm above the floor
                        (aluminium rail tops at 86 mm, plus 5 mm of plywood)
      Forward is the end with the traction wheels; the omni wheels are at the back.
@@ -116,6 +118,36 @@
       <parent link="${prefix}base_link"/>
       <child link="${prefix}deck_link"/>
       <origin xyz="0 0 ${frame_top_z + deck_thickness}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Control tower: a 5-hole U-channel (1120-0005-0144) standing on the deck over the front
+         cross member, centred across the robot, with a 144 mm aluminium baseplate
+         (1140-0006-0144) on top. tower_top_link is the centre of the plate's top face,
+         241 mm above the floor. The channel's open side faces the rear here; its mounting
+         pieces are not modelled. Masses are goBILDA's listed weights. -->
+    <link name="${prefix}tower_top_link">
+      <visual>
+        <geometry><mesh filename="package://red_crash_description/meshes/tower.stl"/></geometry>
+        <material name="red_crash_aluminum"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 -0.078" rpy="0 0 0"/>
+        <geometry><box size="0.048 0.048 0.144"/></geometry>
+      </collision>
+      <collision>
+        <origin xyz="0 0 -0.003" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.072" length="0.006"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 -0.030" rpy="0 0 0"/>
+        <mass value="0.329"/>
+        <inertia ixx="0.00195" ixy="0" ixz="0" iyy="0.00195" iyz="0" izz="0.00065"/>
+      </inertial>
+    </link>
+    <joint name="${prefix}tower_joint" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}tower_top_link"/>
+      <origin xyz="0.072 0 0.181" rpy="0 0 0"/>
     </joint>
 
     <!-- Centre wheels (y from the model: hub face plus half the 32 mm wheel). The track, 414 mm,
