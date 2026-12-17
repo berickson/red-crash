@@ -7,12 +7,15 @@ pages (https://www.gobilda.com), downloaded Dec 16, 2026:
 
 The models belong to goBILDA. In SolidCraft the kit's stock 96 mm wheels, the
 inner pair of its four 5203 motors and the stock wheel screws were removed, the
-120 mm wheels were placed on the kit's hubs, and each mesh was moved into its
+120 mm wheels were placed on the kit's hubs (two omni wheels on each rear
+hub-shaft, as in the kit), the low-side cross channel was replaced by a second
+11-hole U-channel on quad block mounts, and each mesh was moved into its
 link frame (metres), decimated and stripped of small fasteners. The source
 design is cad/base/red_crash_base.sc in the can2 repo.
 
 Confirmed against the robot: the Rhino and omni wheels are where red-crash
-has them, and its motors are the kit's 5203s, one pair instead of two.
+has them, and its motors are the kit's 5203s, one pair instead of two. The
+plywood deck is a box in the URDF, not a mesh.
 
 Terms check, Dec 16, 2026: goBILDA publishes these STEP files as free
 downloads on its product pages. Its site has no terms of use or licence for

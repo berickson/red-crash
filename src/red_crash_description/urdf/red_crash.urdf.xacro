@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- red-crash on its own. The arm, head and deck get added here as they are modelled. -->
+<!-- red-crash on its own. The arm and head get added here as they are modelled. -->
 <robot name="red_crash" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="prefix" default=""/>
   <xacro:include filename="$(find red_crash_description)/urdf/red_crash_base.xacro"/>

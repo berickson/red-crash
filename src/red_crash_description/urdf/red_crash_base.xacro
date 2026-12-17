@@ -2,16 +2,21 @@
 <!-- red-crash base: goBILDA BeeLine Chassis Kit V2 (3209-0002-0002) as modified for red-crash:
      two 5203 19.2:1 drive motors instead of four, and 120 mm wheels instead of 96 mm.
      Wheels and motors confirmed against the robot: Rhinos at the front and centre, omnis at
-     the back, and the kit's motors, one pair instead of two.
+     the back, and the kit's motors, one pair instead of two. Each rear wheel is two omni wheels
+     on one hub-shaft, one each side of its flange, turned so their rollers alternate (kit step 6).
+     The two cross members are identical 11-hole U-channels (1120-0011-0288) on quad block mounts,
+     240 mm apart overall, in place of the kit's one U-channel and one low-side channel. A 5 mm
+     plywood deck, 240 x 360 mm, sits on the rails over the two cross members.
      Geometry comes from goBILDA's STEP files (see meshes/NOTICE); the CAD is cad/base in can2.
 
-     Stock parts are modelled. red-crash's other mods (plywood deck, electronics, bumpers,
-     camera mount) are not in this model.
+     goBILDA parts come from goBILDA's models; the deck is a plain box. red-crash's other mods
+     (electronics, bumpers, camera mount) are not in this model.
 
      Frames (REP 105):
        base_footprint  on the floor under the centre axle
        base_link       on the centre (drop-center) axle, 60 mm above the floor, x forward, z up
-       deck_link       top of the aluminium frame rails, 86 mm above the floor (no plywood deck)
+       deck_link       top of the plywood deck above the centre axle, 91 mm above the floor
+                       (aluminium rail tops at 86 mm, plus 5 mm of plywood)
      Forward is the end with the traction wheels; the omni wheels are at the back.
 
      Drive: one motor per side drives that side's three wheels through the kit's belts, all 120 mm,
@@ -20,15 +25,23 @@
   <material name="red_crash_aluminum"><color rgba="0.75 0.76 0.78 1.0"/></material>
   <material name="red_crash_tire"><color rgba="0.08 0.08 0.08 1.0"/></material>
   <material name="red_crash_omni"><color rgba="0.15 0.15 0.15 1.0"/></material>
+  <material name="red_crash_plywood"><color rgba="0.80 0.66 0.45 1.0"/></material>
 
   <!-- All lengths in metres, measured from the model. -->
   <xacro:property name="wheel_radius" value="0.060"/>
   <xacro:property name="rhino_width" value="0.032"/>
-  <xacro:property name="omni_width" value="0.015"/>
+  <!-- Rear wheel: two 10 mm omni wheels either side of the 3.75 mm hub-shaft flange. -->
+  <xacro:property name="omni_width" value="0.024"/>
   <!-- The centre wheels sit 2 mm lower than the ends on the kit's drop-center bearing plates. -->
   <xacro:property name="end_wheel_lift" value="0.002"/>
   <xacro:property name="wheel_x_end" value="0.168"/>
   <xacro:property name="frame_top_z" value="0.026"/>
+  <!-- Plywood deck: 240 mm front to back (front of one cross member to the back of the other),
+       360 mm across, 5 mm thick; its centre is 24 mm behind the centre axle. -->
+  <xacro:property name="deck_length" value="0.240"/>
+  <xacro:property name="deck_width" value="0.360"/>
+  <xacro:property name="deck_thickness" value="0.005"/>
+  <xacro:property name="deck_x" value="-0.024"/>
 
   <xacro:macro name="red_crash_wheel" params="prefix name x y z material width mimic:=''">
     <link name="${prefix}wheel_${name}_link">
@@ -72,10 +85,19 @@
         <geometry><mesh filename="package://red_crash_description/meshes/base_chassis.stl"/></geometry>
         <material name="red_crash_aluminum"/>
       </visual>
+      <visual>
+        <origin xyz="${deck_x} 0 ${frame_top_z + deck_thickness/2}" rpy="0 0 0"/>
+        <geometry><box size="${deck_length} ${deck_width} ${deck_thickness}"/></geometry>
+        <material name="red_crash_plywood"/>
+      </visual>
       <!-- Frame rails and cross channels as one box: 432 x 384 x 48 mm. -->
       <collision>
         <origin xyz="0 0 ${frame_top_z - 0.024}" rpy="0 0 0"/>
         <geometry><box size="0.432 0.384 0.048"/></geometry>
+      </collision>
+      <collision>
+        <origin xyz="${deck_x} 0 ${frame_top_z + deck_thickness/2}" rpy="0 0 0"/>
+        <geometry><box size="${deck_length} ${deck_width} ${deck_thickness}"/></geometry>
       </collision>
       <!-- Estimate: goBILDA lists the stock kit at 4.21 kg; minus two motors, plus bigger wheels
            (counted on the wheel links). Not weighed. -->
@@ -86,12 +108,12 @@
       </inertial>
     </link>
 
-    <!-- Top of the aluminium frame rails, the surface the deck and arm plate sit on. -->
+    <!-- Top of the plywood deck, above the centre axle: the surface the arm plate sits on. -->
     <link name="${prefix}deck_link"/>
     <joint name="${prefix}deck_joint" type="fixed">
       <parent link="${prefix}base_link"/>
       <child link="${prefix}deck_link"/>
-      <origin xyz="0 0 ${frame_top_z}" rpy="0 0 0"/>
+      <origin xyz="0 0 ${frame_top_z + deck_thickness}" rpy="0 0 0"/>
     </joint>
 
     <!-- Centre wheels (y from the model: hub face plus half the 32 mm wheel). -->
@@ -104,10 +126,10 @@
                            material="red_crash_tire" width="${rhino_width}" mimic="mid_left"/>
     <xacro:red_crash_wheel prefix="${prefix}" name="front_right" x="${wheel_x_end}" y="-0.221" z="${end_wheel_lift}"
                            material="red_crash_tire" width="${rhino_width}" mimic="mid_right"/>
-    <!-- Rear omni wheels, inboard of the hub flange as in the stock kit. -->
-    <xacro:red_crash_wheel prefix="${prefix}" name="rear_left" x="${-wheel_x_end}" y="0.204" z="${end_wheel_lift}"
+    <!-- Rear wheels: each a pair of omni wheels, one either side of the hub-shaft flange. -->
+    <xacro:red_crash_wheel prefix="${prefix}" name="rear_left" x="${-wheel_x_end}" y="0.2109" z="${end_wheel_lift}"
                            material="red_crash_omni" width="${omni_width}" mimic="mid_left"/>
-    <xacro:red_crash_wheel prefix="${prefix}" name="rear_right" x="${-wheel_x_end}" y="-0.204" z="${end_wheel_lift}"
+    <xacro:red_crash_wheel prefix="${prefix}" name="rear_right" x="${-wheel_x_end}" y="-0.2109" z="${end_wheel_lift}"
                            material="red_crash_omni" width="${omni_width}" mimic="mid_right"/>
   </xacro:macro>
 </robot>
